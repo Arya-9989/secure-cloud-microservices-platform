@@ -156,7 +156,7 @@ services:
         limits: { memory: 64m, cpus: "0.25" }
 
   gateway:
-    image: traefik:v3.7.16
+    image: traefik:v3.8.3
     <<: [*hardening, *logging]
     user: "65532:65532"
     command: ["--configFile=/etc/traefik/traefik.yml"]
