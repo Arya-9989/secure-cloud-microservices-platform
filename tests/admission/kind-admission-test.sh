@@ -155,9 +155,12 @@ EOF
 }
 
 log "waiting for the policies to be enforced"
+refused() { ! pod probe "$1" | kubectl apply --dry-run=server -f - >/dev/null 2>&1; }
+# Two policies, two controllers: Kyverno refuses an unsigned image, the API server's own
+# trusted-registry policy refuses another registry. Each goes live on its own schedule.
 for _ in $(seq 1 60); do
-  if ! pod probe "${REGISTRY}/${REF[unsigned]}" | kubectl apply --dry-run=server -f - >/dev/null 2>&1; then
-    break # an unsigned image is refused: the webhook is live
+  if refused "${REGISTRY}/${REF[unsigned]}" && refused "docker.io/library/busybox:1.37"; then
+    break
   fi
   sleep 2
 done
