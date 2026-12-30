@@ -3,7 +3,7 @@
 # Static landing page and the shared API-docs theme. No build step: the site is
 # hand-written HTML, CSS and a small script, served by nginx as an unprivileged
 # user (USER 101 below; nginx.conf keeps the pid and temp files in /tmp).
-FROM nginx:1.30.9-alpine3.24-slim
+FROM nginx:1.31-alpine3.24-slim
 
 LABEL org.opencontainers.image.title="landing" \
       org.opencontainers.image.description="Platform landing page and API docs theme, served behind the gateway" \
