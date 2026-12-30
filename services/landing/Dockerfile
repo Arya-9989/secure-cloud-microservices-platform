@@ -1,8 +1,9 @@
 # syntax=docker/dockerfile:1.7
 
 # Static landing page and the shared API-docs theme. No build step: the site is
-# hand-written HTML, CSS and a small script, served by unprivileged nginx.
-FROM nginxinc/nginx-unprivileged:1.30.6-alpine3.24-slim
+# hand-written HTML, CSS and a small script, served by nginx as an unprivileged
+# user (USER 101 below; nginx.conf keeps the pid and temp files in /tmp).
+FROM nginx:1.30.9-alpine3.24-slim
 
 LABEL org.opencontainers.image.title="landing" \
       org.opencontainers.image.description="Platform landing page and API docs theme, served behind the gateway" \
@@ -12,7 +13,8 @@ LABEL org.opencontainers.image.title="landing" \
 # Replace the stock configuration entirely (no default server, no entrypoint
 # scripts that try to rewrite config on a read-only filesystem).
 USER root
-RUN apk add --no-cache --upgrade 'musl>=1.2.6-r3' 'musl-utils>=1.2.6-r3' 'zlib>=1.3.2-r1'
+# Alpine's own patches since the base image was built.
+RUN apk upgrade --no-cache
 RUN rm -rf /etc/nginx/conf.d /docker-entrypoint.d /usr/share/nginx/html/*
 COPY nginx.conf /etc/nginx/nginx.conf
 COPY security-headers.conf /etc/nginx/snippets/security-headers.conf
